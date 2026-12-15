@@ -577,6 +577,57 @@ export async function deleteGoal(uid: string, id: string): Promise<void> {
   }
 }
 
+export async function setupBusinessInvestmentPlan(
+  uid: string,
+  options?: { existingGoals?: SavingsGoal[]; existingAccounts?: WalletAccount[] },
+): Promise<void> {
+  const batch = writeBatch(db);
+  const hasGoal = (options?.existingGoals ?? []).some(
+    (g) => g.title.toLowerCase().includes('business investment') && g.targetAmount === 5500000,
+  );
+  const hasVault = (options?.existingAccounts ?? []).some(
+    (a) => a.name.toLowerCase() === 'business capital vault',
+  );
+
+  if (!hasGoal) {
+    const goalRef = doc(db, 'users', uid, 'goals', makeDocId('goal_biz'));
+    batch.set(goalRef, {
+      uid,
+      title: '2027 Business Investment',
+      targetAmount: 5500000,
+      currentAmount: 0,
+      targetDate: '2027-12-31',
+      category: 'Investments',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  if (!hasVault) {
+    const walletRef = doc(db, 'users', uid, 'accounts', makeDocId('acc_biz'));
+    batch.set(walletRef, {
+      uid,
+      name: 'Business Capital Vault',
+      accountType: 'investment',
+      openingBalance: 0,
+      institution: '2027 Capital Reserve',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  batch.update(doc(db, 'users', uid), {
+    currency: 'TZS',
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Wallet Accounts                                                            */
 /* -------------------------------------------------------------------------- */

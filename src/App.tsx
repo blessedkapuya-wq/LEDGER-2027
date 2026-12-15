@@ -83,6 +83,7 @@ import {
   RecurringInput,
   seedSample2027Plan,
   seedStarterHabits,
+  setupBusinessInvestmentPlan,
   toggleContributionActive,
   toggleHabitActive,
   toggleHabitDate,
@@ -543,6 +544,16 @@ export default function App() {
     } finally {
       setSeeding(false);
     }
+  };
+
+  const handleSetupBusinessPlan = async () => {
+    if (!user || !profileReady) return;
+    await setupBusinessInvestmentPlan(user.uid, {
+      existingGoals: goals,
+      existingAccounts: accounts,
+    });
+    setSelectedCurrency('TZS');
+    localStorage.setItem('ledger2027_currency', 'TZS');
   };
 
   const handleSaveTransaction = async (input: TransactionInput) => {
@@ -1084,6 +1095,7 @@ export default function App() {
                   onPayContribution={(item, monthKey) => payContributionForMonth(user.uid, item, monthKey)}
                   onOpenTransfer={() => setTransferModalOpen(true)}
                   onSeedSamplePlan={handleSeedSamplePlan}
+                  onSetupBusinessPlan={handleSetupBusinessPlan}
                   seeding={seeding}
                 />
               )}
@@ -1216,6 +1228,7 @@ export default function App() {
                     })
                   }
                   onDeleteDebt={(id) => deleteDebtItem(user.uid, id)}
+                  onSetupBusinessPlan={handleSetupBusinessPlan}
                 />
               )}
 

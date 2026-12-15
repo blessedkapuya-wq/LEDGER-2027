@@ -26,6 +26,7 @@ interface GoalsViewProps {
     options: { account: string; logAsExpense: boolean },
   ) => Promise<void>;
   onDeleteDebt: (id: string) => Promise<void>;
+  onSetupBusinessPlan?: () => Promise<void>;
 }
 
 function getMonthlyPaceRequired(targetDate: string, remaining: number): number | null {
@@ -63,11 +64,17 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   onEditDebt,
   onRecordDebtPayment,
   onDeleteDebt,
+  onSetupBusinessPlan,
 }) => {
   const [contribValues, setContribValues] = useState<Record<string, string>>({});
   const [debtPaymentValues, setDebtPaymentValues] = useState<Record<string, string>>({});
   const [debtLogExpense, setDebtLogExpense] = useState<Record<string, boolean>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [settingUpPlan, setSettingUpPlan] = useState(false);
+
+  const hasBusinessGoal = goals.some(
+    (g) => g.title.toLowerCase().includes('business investment') && g.targetAmount === 5500000,
+  );
 
   const defaultAccount = accountNames[0] ?? ACCOUNTS[0];
 
@@ -145,6 +152,35 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             Add Savings Goal
           </button>
         </div>
+
+        {onSetupBusinessPlan && !hasBusinessGoal && (
+          <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1 max-w-2xl">
+              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                2027 Business Investment Plan · TSh 5,500,000
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Sets up your <span className="font-medium">2027 Business Investment</span> goal (TSh 5,500,000 target by Dec 31, 2027 · ~TSh 458,333/mo pace), creates a separate <span className="font-medium">Business Capital Vault</span> wallet, and switches currency to <span className="font-mono font-medium">TZS</span> in one tap.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={settingUpPlan}
+              onClick={async () => {
+                setSettingUpPlan(true);
+                try {
+                  await onSetupBusinessPlan();
+                } finally {
+                  setSettingUpPlan(false);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              {settingUpPlan ? 'Adding Plan...' : 'Add Goal & Investment Wallet'}
+            </button>
+          </div>
+        )}
 
         {goals.length === 0 ? (
           <div className="bg-white/95 dark:bg-[#10141B] border border-slate-200/80 dark:border-[#1F2735] rounded-xl p-10 text-center">

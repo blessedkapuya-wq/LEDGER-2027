@@ -51,6 +51,7 @@ interface OverviewViewProps {
   onPayContribution: (item: GroupContribution, monthKey: string) => Promise<void>;
   onOpenTransfer: () => void;
   onSeedSamplePlan: () => Promise<void>;
+  onSetupBusinessPlan?: () => Promise<void>;
   seeding: boolean;
 }
 
@@ -116,11 +117,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onPayContribution,
   onOpenTransfer,
   onSeedSamplePlan,
+  onSetupBusinessPlan,
   seeding,
 }) => {
   const [busyHabitId, setBusyHabitId] = useState<string | null>(null);
   const [busyObligationId, setBusyObligationId] = useState<string | null>(null);
   const [seedingHabits, setSeedingHabits] = useState(false);
+  const [settingUpBusinessPlan, setSettingUpBusinessPlan] = useState(false);
 
   const { todayStr, yesterdayStr, todayLabel, weekDatesSet } = useMemo(() => {
     const now = new Date();
@@ -278,6 +281,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const totalDebtRemaining = useMemo(
     () => debts.reduce((s, d) => s + Math.max(0, d.remainingBalance), 0),
     [debts],
+  );
+
+  const hasBusinessGoal = useMemo(
+    () =>
+      goals.some(
+        (g) => g.title.toLowerCase().includes('business investment') && g.targetAmount === 5500000,
+      ),
+    [goals],
   );
 
   const recentEntries = [...filteredTransactions]
@@ -607,6 +618,35 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {unpaidContributions.length === 0 && unpostedRecurring.length === 0 && (
               <div className="px-6 py-3 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                 All active {focusMonth?.shortLabel ?? 'Jan'} recurring bills &amp; group contributions are up to date.
+              </div>
+            )}
+
+            {onSetupBusinessPlan && !hasBusinessGoal && (
+              <div className="px-6 py-4 bg-emerald-50/70 dark:bg-emerald-950/20 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    2027 Business Investment · TSh 5,500,000
+                  </div>
+                  <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                    Adds your goal (~TSh 458,333/mo), Business Capital Vault wallet &amp; TZS currency.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={settingUpBusinessPlan}
+                  onClick={async () => {
+                    setSettingUpBusinessPlan(true);
+                    try {
+                      await onSetupBusinessPlan();
+                    } finally {
+                      setSettingUpBusinessPlan(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 rounded-lg disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {settingUpBusinessPlan ? 'Adding...' : 'Add Goal & Investment Wallet'}
+                </button>
               </div>
             )}
 
