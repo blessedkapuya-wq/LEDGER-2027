@@ -159,9 +159,9 @@ export default function App() {
 
   // Currency preference state (persisted locally + synced with Firestore profile)
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>(() => {
-    if (typeof window === 'undefined') return 'USD';
+    if (typeof window === 'undefined') return 'TZS';
     const saved = localStorage.getItem('ledger2027_currency') as CurrencyCode | null;
-    return saved && CURRENCIES.some((c) => c.code === saved) ? saved : 'USD';
+    return saved && CURRENCIES.some((c) => c.code === saved) ? saved : 'TZS';
   });
 
   // Dark / Light theme state (defaults to eye-friendly dark slate unless user chose light)
@@ -684,10 +684,10 @@ export default function App() {
               Personal Finance Workspace · Fiscal Year 2027
             </div>
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.12]">
-              Clarity over every shilling, dollar, and euro in 2027.
+              Track your money in 2027.
             </h1>
             <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
-              A calm, dark-first personal finance ledger built for the full 2027 calendar year—combining live wallet balances, receipt scanning, CSV import, budgets, bill timelines, and debt payoff tracking.
+              Record income and expenses by hand, check what you have left, and follow your savings goals.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -973,8 +973,7 @@ export default function App() {
             className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span className="sm:hidden">Add</span>
-            <span className="hidden sm:inline">Add Transaction</span>
+            <span>Add Transaction</span>
           </button>
         </header>
 
