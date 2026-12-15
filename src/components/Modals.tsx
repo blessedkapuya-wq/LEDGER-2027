@@ -252,27 +252,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   return (
     <ModalShell title={initial ? 'Edit Transaction' : 'Log 2027 Transaction'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Receipt Auto-Fill Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-slate-50 dark:bg-[#0B0E14] border border-slate-200 dark:border-[#1F2735]">
-          <div className="text-xs text-slate-600 dark:text-slate-300">
-            {scanning
-              ? 'Scanning receipt...'
-              : scanStatus ?? 'Upload a receipt photo to auto-fill amount, date & category.'}
-          </div>
-          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white dark:bg-[#161C26] border border-slate-200 dark:border-[#263042] text-slate-800 dark:text-slate-100 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-[#1D2533] transition-colors whitespace-nowrap shrink-0">
-            <Camera className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            {scanning ? 'Reading...' : 'Scan Receipt'}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              disabled={scanning}
-              onChange={(e) => void handleReceiptUpload(e)}
-              className="sr-only"
-            />
-          </label>
-        </div>
-
         <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-[#161C26] rounded-lg">
           {(['expense', 'income'] as const).map((t) => (
             <button
@@ -494,6 +473,30 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {submitting ? 'Saving...' : initial ? 'Save Changes' : 'Add Transaction'}
           </button>
         </div>
+        <details className="text-xs text-slate-600 dark:text-slate-300">
+          <summary className="cursor-pointer py-2">Optional receipt scanning</summary>
+        {/* Receipt Auto-Fill Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-slate-50 dark:bg-[#0B0E14] border border-slate-200 dark:border-[#1F2735]">
+          <div className="text-xs text-slate-600 dark:text-slate-300">
+            {scanning
+              ? 'Scanning receipt...'
+              : scanStatus ?? 'Upload a receipt photo to auto-fill amount, date & category.'}
+          </div>
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white dark:bg-[#161C26] border border-slate-200 dark:border-[#263042] text-slate-800 dark:text-slate-100 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-[#1D2533] transition-colors whitespace-nowrap shrink-0">
+            <Camera className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            {scanning ? 'Reading...' : 'Scan Receipt'}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={scanning}
+              onChange={(e) => void handleReceiptUpload(e)}
+              className="sr-only"
+            />
+          </label>
+        </div>
+
+        </details>
       </form>
     </ModalShell>
   );
