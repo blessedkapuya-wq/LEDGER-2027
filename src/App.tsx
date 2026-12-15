@@ -158,10 +158,14 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
-  // Currency preference state (persisted locally + synced with Firestore profile)
+  // Currency preference state (persisted locally + synced with Firestore profile, defaults to TZS)
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>(() => {
     if (typeof window === 'undefined') return 'TZS';
+    const migrated = localStorage.getItem('ledger2027_tzs_default_v1') === '1';
     const saved = localStorage.getItem('ledger2027_currency') as CurrencyCode | null;
+    if (!migrated && (!saved || saved === 'USD')) {
+      return 'TZS';
+    }
     return saved && CURRENCIES.some((c) => c.code === saved) ? saved : 'TZS';
   });
 
@@ -282,11 +286,20 @@ export default function App() {
     setDataLoading(true);
 
     ensureUserProfile(user, selectedCurrency)
-      .then((prof) => {
+      .then(async (prof) => {
+        const migrated = localStorage.getItem('ledger2027_tzs_default_v1') === '1';
+        let effectiveProf = prof;
+
+        if (!migrated && prof.currency === 'USD') {
+          await updateUserCurrency(user.uid, 'TZS');
+          effectiveProf = { ...prof, currency: 'TZS' };
+        }
+        localStorage.setItem('ledger2027_tzs_default_v1', '1');
+
         if (!cancelled) {
-          setProfile(prof);
-          setSelectedCurrency(prof.currency);
-          localStorage.setItem('ledger2027_currency', prof.currency);
+          setProfile(effectiveProf);
+          setSelectedCurrency(effectiveProf.currency);
+          localStorage.setItem('ledger2027_currency', effectiveProf.currency);
           setProfileReady(true);
         }
       })
@@ -631,6 +644,7 @@ export default function App() {
   const handleCurrencyChange = async (nextCurrency: CurrencyCode) => {
     setSelectedCurrency(nextCurrency);
     localStorage.setItem('ledger2027_currency', nextCurrency);
+    localStorage.setItem('ledger2027_tzs_default_v1', '1');
     if (user && profileReady) {
       await updateUserCurrency(user.uid, nextCurrency);
     }

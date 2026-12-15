@@ -200,6 +200,7 @@ export const FIELD_LIMITS = {
 } as const;
 
 export const CURRENCIES: { code: CurrencyCode; label: string; symbol: string }[] = [
+  { code: 'TZS', label: 'Tanzanian Shilling (TSh)', symbol: 'TSh' },
   { code: 'USD', label: 'US Dollar ($)', symbol: '$' },
   { code: 'EUR', label: 'Euro (€)', symbol: '€' },
   { code: 'GBP', label: 'British Pound (£)', symbol: '£' },
@@ -211,7 +212,6 @@ export const CURRENCIES: { code: CurrencyCode; label: string; symbol: string }[]
   { code: 'INR', label: 'Indian Rupee (₹)', symbol: '₹' },
   { code: 'NGN', label: 'Nigerian Naira (₦)', symbol: '₦' },
   { code: 'KES', label: 'Kenyan Shilling (KSh)', symbol: 'KSh' },
-  { code: 'TZS', label: 'Tanzanian Shilling (TSh)', symbol: 'TSh' },
   { code: 'BRL', label: 'Brazilian Real (R$)', symbol: 'R$' },
   { code: 'MXN', label: 'Mexican Peso (MX$)', symbol: 'MX$' },
   { code: 'SGD', label: 'Singapore Dollar (S$)', symbol: 'S$' },
@@ -306,7 +306,7 @@ export function getTransactionCategoryAmounts(tx: Transaction): TransactionSplit
   return [{ category: tx.category, amount: tx.amount }];
 }
 
-export function formatMoney(amount: number, currency: CurrencyCode = 'USD', signed = false): string {
+export function formatMoney(amount: number, currency: CurrencyCode = 'TZS', signed = false): string {
   const zeroDecimals = currency === 'JPY' || currency === 'TZS';
   const absFormatted = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -324,7 +324,7 @@ export function formatMoney(amount: number, currency: CurrencyCode = 'USD', sign
   return absFormatted;
 }
 
-export function formatCompactMoney(amount: number, currency: CurrencyCode = 'USD'): string {
+export function formatCompactMoney(amount: number, currency: CurrencyCode = 'TZS'): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,

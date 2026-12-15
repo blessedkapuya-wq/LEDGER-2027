@@ -64,7 +64,7 @@ function sanitizeSplits(splits?: TransactionSplit[]): TransactionSplit[] | undef
 
 export async function ensureUserProfile(
   user: User,
-  defaultCurrency: CurrencyCode = 'USD',
+  defaultCurrency: CurrencyCode = 'TZS',
 ): Promise<UserProfile> {
   const path = `users/${user.uid}`;
   const ref = doc(db, 'users', user.uid);
