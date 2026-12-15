@@ -20,7 +20,6 @@ import {
 } from '../types';
 import { TransactionInput } from '../services/financeService';
 import { CashflowChart, MonthlyAggregate } from './CashflowChart';
-import { QuickLogBar } from './QuickLogBar';
 
 interface OverviewViewProps {
   transactions: Transaction[];
@@ -104,15 +103,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   habits,
   goalsMetCount,
   goalsTotalCount,
-  expenseCategories,
-  incomeCategories,
-  accountNames,
   currency,
   selectedMonth,
   onSelectMonth,
   onNavigate,
-  onQuickAddTransaction,
-  onOpenReceiptModal,
   onEditTransaction,
   onDeleteTransaction,
   onToggleHabitToday,
@@ -388,21 +382,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </section>
 
-      {/* Fast 1-Line Quick Logger */}
-      <QuickLogBar
-        selectedMonth={selectedMonth}
-        expenseCategories={expenseCategories}
-        incomeCategories={incomeCategories}
-        accountNames={accountNames}
-        onAddTransaction={onQuickAddTransaction}
-        onOpenReceiptModal={onOpenReceiptModal}
-      />
-
       {/* Starter Prompt when workspace is empty */}
       {isEmpty && (
         <div className="bg-white/95 dark:bg-[#10141B] border border-slate-200/80 dark:border-[#1F2735] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="text-sm text-slate-600 dark:text-slate-300">
-            Log your first entry above, or load a sample 2027 starter plan to see wallets, budgets, bills, and charts in action.
+            Use Add Transaction to log your first income or expense.
           </div>
           <button
             type="button"
